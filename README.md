@@ -1,6 +1,6 @@
 # Juego-Raul 🎮💕
 
-Mini juego móvil inspirado en nuestra primera cita. Hecho con Godot 4.7.
+Mini juego móvil, hecho con Godot 4.7.
 
 ## 🎯 Concepto
 
