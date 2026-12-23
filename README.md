@@ -9,23 +9,13 @@ Mini juego móvil, hecho con Godot 4.7.
 Flujo del juego (lo controla `scripts/global.gd`):
 
 ```
-main.tscn → 🅿️ Aparcamiento → 🍝 Macarrones → 🚗 Conducción → 🏁 Game Over
-             (minijuego 1)      (cinemática)     (minijuego 2)    (victoria / derrota)
+main.tscn → 🚗 Conducción → 🍝 Macarrones → 🅿️ Aparcamiento → 🏁 Game Over
+             (minijuego 1)   (cinemática)    (minijuego 2)     (victoria / derrota)
 ```
 
 Si te quedas sin corazones en cualquier minijuego, se salta directamente a la pantalla final en modo derrota.
 
-### 🅿️ Minijuego 1: El Aparcamiento (Ida)
-- Estilo "Where's Waldo": descripción arriba → encontrar el coche correcto en un grid **2×2** (botones de 160×130)
-- 3 aciertos para ganar
-- Fallo: -1♥, descripción nueva, coches se rebarajan
-- Si un coche no tiene sprite, se genera un rectángulo del color de su `CarData`
-
-### 🍝 Cinemática: Los Macarrones
-- Automática: llegada → abrazo → plato de macarrones → **+2♥** (máx 5)
-- Se puede avanzar antes con click / tap; los temporizadores obsoletos se ignoran
-
-### 🚗 Minijuego 2: Conducción Vuelta (3 carriles)
+### 🚗 Minijuego 1: Conducción Vuelta (3 carriles)
 
 - Barra de tiempo (60s) → ganar si llega a 0
 - Cambio carril: ← → / A D (input actions `move_left` / `move_right` de `project.godot`)
@@ -39,19 +29,23 @@ Si te quedas sin corazones en cualquier minijuego, se salta directamente a la pa
 
 - **Niebla dinámica**: cada 8-15s, dura 3-6s, reduce visión → más difícil ver obstáculos
 - La velocidad de scroll sube con el tiempo (300 → ~420 px/s)
-
-### 🏁 Pantalla final
-- Muestra victoria/derrota y los corazones restantes
-- Botones: **Reintentar** (reinicia vidas y vuelve al aparcamiento) y **Salir**
+- Al terminar el tiempo → 🍝 Cinemática
 
 ### 🍝 Cinemática: Los Macarrones
 - Automática: llegada → abrazo → plato de macarrones → **+2♥** (máx 5)
+- Se puede avanzar antes con click / tap; los temporizadores obsoletos se ignoran
+- Al acabar → 🅿️ Minijuego del aparcamiento
 
-
-### 1️⃣ Minijuego: El Aparcamiento (Ida)
-- Estilo "Where's Waldo": descripción arriba → encontrar el coche correcto en grid 4x4
+### 🅿️ Minijuego 2: El Aparcamiento (Ida)
+- Estilo "Where's Waldo": descripción arriba → encontrar el coche correcto en un grid **2×2** (botones de 160×130)
 - 3 aciertos para ganar
 - Fallo: -1♥, descripción nueva, coches se rebarajan
+- Si un coche no tiene sprite, se genera un rectángulo del color de su `CarData`
+- Al completar los 3 aciertos → 🏁 Pantalla final
+
+### 🏁 Pantalla final
+- Muestra victoria/derrota y los corazones restantes
+- Botones: **Reintentar** (reinicia vidas y vuelve al primer minijuego, la conducción) y **Salir**
 
 ---
 
@@ -62,17 +56,9 @@ juego-raul/
 ├── project.godot              # Autoloads + input actions (move_left / move_right)
 ├── README.md
 ├── icon.svg
-├── scenes/
+├── scenes/                    # (carpetas en orden de juego)
 │   ├── main.tscn              # Escena principal (F5): solo arranca el flujo
-│   ├── parking/
-│   │   ├── parking.tscn       # Minijuego 1 (nodos UI dentro de un CanvasLayer "UI")
-│   │   ├── parking.gd
-│   │   ├── car.tscn           # Coche individual (TextureButton + signal "pressed")
-│   │   └── car.gd
-│   ├── cinematic/
-│   │   ├── cinematic.tscn     # Fondo en CanvasLayer(-1) + sprites + UI
-│   │   └── cinematic.gd
-│   ├── driving/
+│   ├── driving/               # Minijuego 1: conducción + niebla
 │   │   ├── driving.tscn       # Road, ObstacleSpawner, FogLayer(1), UI(2)
 │   │   ├── driving.gd
 │   │   ├── player_car.tscn    # CharacterBody2D + grupo "player"
@@ -82,6 +68,14 @@ juego-raul/
 │   │   ├── fog_overlay.tscn   # ColorRect + ShaderMaterial
 │   │   ├── fog_overlay.gd
 │   │   └── fog_shader.gdshader
+│   ├── cinematic/             # Cinemática: los macarrones
+│   │   ├── cinematic.tscn     # Fondo en CanvasLayer(-1) + sprites + UI
+│   │   └── cinematic.gd
+│   ├── parking/               # Minijuego 2: aparcamiento
+│   │   ├── parking.tscn       # Nodos UI dentro de un CanvasLayer "UI"
+│   │   ├── parking.gd
+│   │   ├── car.tscn           # Coche individual (TextureButton + signal "pressed")
+│   │   └── car.gd
 │   └── game_over/
 │       ├── game_over.tscn     # Victoria/Derrota
 │       └── game_over.gd
@@ -103,7 +97,7 @@ Carpetas de arte todavía vacías (créalas al añadir tus sprites):
 
 ```
 assets/sprites/
-├── cars/          # coches del minijuego 1
+├── cars/          # coches del minijuego 2 (aparcamiento)
 ├── obstacles/     # construction.png, boar.png, cone.png
 └── cinematic/     # player.png, partner.png, macarrones.png
 ```
@@ -116,7 +110,7 @@ assets/sprites/
 2. Importa el proyecto (`project.godot`)
 3. Pulsa **F5** (Play)
 
-`main.tscn` es la escena principal: su script (`scripts/main.gd`) llama a `Global.start_game()`, que carga el minijuego del aparcamiento.
+`main.tscn` es la escena principal: su script (`scripts/main.gd`) llama a `Global.start_game()`, que carga el primer minijuego del flujo (la conducción).
 
 > **F6** ejecuta una escena suelta sin que el flujo la pise: el autoload `Global` guarda el estado pero **no** cambia de escena por su cuenta.
 
@@ -141,7 +135,7 @@ assets/sprites/ui/
 └── lane_inactive.png   # 64x64, flecha carril inactivo
 ```
 
-### Coches (Minijuego 1)
+### Coches (Minijuego 2: aparcamiento)
 ```
 assets/sprites/cars/
 ├── car_00.png  # rojo, sedan, antena
@@ -150,7 +144,7 @@ assets/sprites/cars/
 ```
 > Asigna el sprite a cada coche en `CarData.sprite` (crea un Resource `.tres` por coche o edita `scripts/car_database.gd`). Si `sprite` está vacío, se dibuja un placeholder del color del coche.
 
-### Obstáculos (Minijuego 2)
+### Obstáculos (Minijuego 1: conducción)
 ```
 assets/sprites/obstacles/
 ├── construction.png  # Barrera obra (ancha)
@@ -201,7 +195,12 @@ En `scripts/global.gd`:
 const MAX_HEARTS: int = 5
 const START_HEARTS: int = 5
 const HEAL_AMOUNT: int = 2  # Macarrones curan
-const SCENE_FLOW: Array[String] = [...]        # Orden de los 3 minijuegos
+# Orden de juego: conducción → cinemática → aparcamiento
+const SCENE_FLOW: Array[String] = [
+    "res://scenes/driving/driving.tscn",      # Minijuego 1
+    "res://scenes/cinematic/cinematic.tscn",  # Cinemática
+    "res://scenes/parking/parking.tscn",      # Minijuego 2
+]
 ```
 
 ---
@@ -234,7 +233,7 @@ Los dos cambios de carril son input actions definidas en `project.godot` (`move_
 
 ## 💡 Próximos pasos sugeridos
 
-1. **Añade tus sprites** en `assets/sprites/` (coches, obstáculos, cinemática)
+1. **Añade tus sprites** en `assets/sprites/` (obstáculos, cinemática, coches)
 2. **Textura de carretera**: `Road/Lane0-2` son `Sprite2D` sin textura, así que las líneas de carril no se ven todavía
 3. **Control táctil en conducción**: añadir tap izquierda/derecha (o gestos) para móvil
 4. **Crea recursos `CarData`** (`.tres`) para cada coche con sus atributos únicos
