@@ -1,28 +1,47 @@
 # Juego-Raul 🎮💕
 
-Mini juego móvil inspirado en nuestra primera cita. Hecho con Godot 4.7.
+Mini juego móvil, hecho con Godot 4.7.
 
 ## 🎯 Concepto
 
-**2 minijuegos + cinemática** con **barra de vida compartida (5 corazones)**:
+**2 minijuegos + cinemática** con **barra de vida compartida (5 corazones)**.
 
-### 1️⃣ Minijuego: El Aparcamiento (Ida)
-- Estilo "Where's Waldo": descripción arriba → encontrar el coche correcto en grid 4x4
+Flujo del juego (lo controla `scripts/global.gd`):
+
+```
+main.tscn → 🅿️ Aparcamiento → 🍝 Macarrones → 🚗 Conducción → 🏁 Game Over
+             (minijuego 1)      (cinemática)     (minijuego 2)    (victoria / derrota)
+```
+
+Si te quedas sin corazones en cualquier minijuego, se salta directamente a la pantalla final en modo derrota.
+
+### 🅿️ Minijuego 1: El Aparcamiento (Ida)
+- Estilo "Where's Waldo": descripción arriba → encontrar el coche correcto en un grid **2×2** (botones de 160×130)
 - 3 aciertos para ganar
 - Fallo: -1♥, descripción nueva, coches se rebarajan
+- Si un coche no tiene sprite, se genera un rectángulo del color de su `CarData`
 
 ### 🍝 Cinemática: Los Macarrones
 - Automática: llegada → abrazo → plato de macarrones → **+2♥** (máx 5)
+- Se puede avanzar antes con click / tap; los temporizadores obsoletos se ignoran
 
-### 2️⃣ Minijuego: Conducción Vuelta (3 carriles)
+### 🚗 Minijuego 2: Conducción Vuelta (3 carriles)
 - Barra de tiempo (60s) → ganar si llega a 0
-- Cambio carril: ← → / A D
-- Obstáculos:
-  - 🚧 **Obra** (barrera ancha, bloquea carril entero)
-  - 🐗 **Jabalí** (compacto, esquivable)
-  - 🟠 **Conos** (pequeños, más frecuentes en niebla)
+- Cambio carril: ← → / A D (input actions `move_left` / `move_right` de `project.godot`)
+- Obstáculos (colisionan de verdad: son `Area2D`, choque = **-1♥**):
+
+  | Tipo | Sprite | Caja de choque |
+  |------|--------|----------------|
+  | 🚧 `construction` | barrera ancha (×1.5) | 80×120, bloquea carril entero |
+  | 🐗 `boar` | jabalí compacto (×1.2) | 60×50, esquivable |
+  | 🟠 `cone` | conito (×0.8) | 30×40, más frecuentes en niebla |
+
 - **Niebla dinámica**: cada 8-15s, dura 3-6s, reduce visión → más difícil ver obstáculos
-- Choque: -1♥
+- La velocidad de scroll sube con el tiempo (300 → ~420 px/s)
+
+### 🏁 Pantalla final
+- Muestra victoria/derrota y los corazones restantes
+- Botones: **Reintentar** (reinicia vidas y vuelve al aparcamiento) y **Salir**
 
 ---
 
@@ -30,40 +49,53 @@ Mini juego móvil inspirado en nuestra primera cita. Hecho con Godot 4.7.
 
 ```
 juego-raul/
-├── project.godot
+├── project.godot              # Autoloads + input actions (move_left / move_right)
+├── README.md
+├── icon.svg
 ├── scenes/
-│   ├── main.tscn              # Controlador flujo
+│   ├── main.tscn              # Escena principal (F5): solo arranca el flujo
 │   ├── parking/
-│   │   ├── parking.tscn       # Minijuego 1
+│   │   ├── parking.tscn       # Minijuego 1 (nodos UI dentro de un CanvasLayer "UI")
 │   │   ├── parking.gd
-│   │   ├── car.tscn           # Coche individual
+│   │   ├── car.tscn           # Coche individual (TextureButton + signal "pressed")
 │   │   └── car.gd
 │   ├── cinematic/
-│   │   ├── cinematic.tscn     # Macarrones
+│   │   ├── cinematic.tscn     # Fondo en CanvasLayer(-1) + sprites + UI
 │   │   └── cinematic.gd
 │   ├── driving/
-│   │   ├── driving.tscn       # Minijuego 2
+│   │   ├── driving.tscn       # Road, ObstacleSpawner, FogLayer(1), UI(2)
 │   │   ├── driving.gd
-│   │   ├── player_car.tscn
+│   │   ├── player_car.tscn    # CharacterBody2D + grupo "player"
 │   │   ├── player_car.gd
-│   │   ├── obstacle.tscn
+│   │   ├── obstacle.tscn      # Area2D (mask=1 → detecta al jugador)
 │   │   ├── obstacle.gd
-│   │   ├── fog_overlay.tscn
+│   │   ├── fog_overlay.tscn   # ColorRect + ShaderMaterial
 │   │   ├── fog_overlay.gd
 │   │   └── fog_shader.gdshader
 │   └── game_over/
 │       ├── game_over.tscn     # Victoria/Derrota
 │       └── game_over.gd
 ├── scripts/
-│   ├── global.gd              # Autoload: vidas, flujo, estado
-│   ├── car_database.gd        # Datos coches + generador descripciones
-│   └── placeholder_assets.gd  # Genera assets UI en runtime
+│   ├── main.gd                # Bootstrap de main.tscn → Global.start_game()
+│   ├── global.gd              # Autoload: vidas, flujo de escenas, estado
+│   ├── car_database.gd        # class_name CarData + generador descripciones
+│   └── placeholder_assets.gd  # Autoload: genera los PNG de UI en runtime
 └── assets/
-    └── sprites/               # Tus pixel arts aquí
-        ├── cars/
-        ├── obstacles/
-        ├── ui/
-        └── cinematic/
+    └── sprites/
+        └── ui/                # Generados en runtime (¡se sobrescriben en cada arranque!)
+            ├── heart_full.png
+            ├── heart_empty.png
+            ├── lane_active.png
+            └── lane_inactive.png
+```
+
+Carpetas de arte todavía vacías (créalas al añadir tus sprites):
+
+```
+assets/sprites/
+├── cars/          # coches del minijuego 1
+├── obstacles/     # construction.png, boar.png, cone.png
+└── cinematic/     # player.png, partner.png, macarrones.png
 ```
 
 ---
@@ -74,15 +106,21 @@ juego-raul/
 2. Importa el proyecto (`project.godot`)
 3. Pulsa **F5** (Play)
 
+`main.tscn` es la escena principal: su script (`scripts/main.gd`) llama a `Global.start_game()`, que carga el minijuego del aparcamiento.
+
+> **F6** ejecuta una escena suelta sin que el flujo la pise: el autoload `Global` guarda el estado pero **no** cambia de escena por su cuenta.
+
 > Al iniciar, `PlaceholderAssets` genera automáticamente:
-> - `assets/sprites/ui/heart_full.png`
-> - `assets/sprites/ui/heart_empty.png`
-> - `assets/sprites/ui/lane_active.png`
-> - `assets/sprites/ui/lane_inactive.png`
+> - `assets/sprites/ui/heart_full.png` (corazón rojo)
+> - `assets/sprites/ui/heart_empty.png` (contorno de corazón gris claro)
+> - `assets/sprites/ui/lane_active.png` (flecha carril verde)
+> - `assets/sprites/ui/lane_inactive.png` (flecha carril gris)
 
 ---
 
 ## 🎨 Reemplazar placeholders por tu pixel art
+
+> ⚠️ **Importante**: `scripts/placeholder_assets.gd` **reescribe** esos 4 PNG en cada arranque (los guarda con `ResourceSaver`). Si pintas encima de los archivos de `assets/sprites/ui/`, tu arte se perderá al ejecutar. Para usar el tuyo, quita esas llamadas de `_generate_all_placeholders()` (o guarda el guard `ResourceLoader.exists()`), y entonces sí coloca tus PNG en `assets/sprites/ui/`.
 
 ### UI (corazones, indicadores)
 ```
@@ -100,7 +138,7 @@ assets/sprites/cars/
 ├── car_01.png  # azul, suv, llantas_deportivas
 ... (hasta 12+ variantes)
 ```
-> Edita `scripts/car_database.gd` o crea Resource `.tres` para cada coche con sus atributos.
+> Asigna el sprite a cada coche en `CarData.sprite` (crea un Resource `.tres` por coche o edita `scripts/car_database.gd`). Si `sprite` está vacío, se dibuja un placeholder del color del coche.
 
 ### Obstáculos (Minijuego 2)
 ```
@@ -109,6 +147,7 @@ assets/sprites/obstacles/
 ├── boar.png          # Jabalí
 └── cone.png          # Conito
 ```
+> Ahora mismo los dibuja `obstacle.gd` en runtime (`_create_obstacle_image()`); sustitúyelo por `load(...)` de tus PNG.
 
 ### Cinemática
 ```
@@ -124,21 +163,35 @@ assets/sprites/cinematic/
 
 En `scenes/driving/driving.gd`:
 ```gdscript
-const GAME_DURATION: float = 60.0        # Segundos totales
-const BASE_SCROLL_SPEED: float = 300.0   # Velocidad base
-FOG_DURATION_RANGE = Vector2(3.0, 6.0)   # Duración niebla
-FOG_COOLDOWN_RANGE = Vector2(8.0, 15.0)  # Entre nieblas
+const LANE_POSITIONS: Array = [90.0, 270.0, 450.0]      # X de cada carril
+const PLAYER_Y: float = 750.0                          # Altura del coche
+const GAME_DURATION: float = 60.0                      # Segundos totales
+const BASE_SCROLL_SPEED: float = 300.0                 # Velocidad base
+const SPAWN_RATE_RANGE: Vector2 = Vector2(0.5, 1.5)    # Obstáculos por segundo (inicio → final)
+const FOG_DURATION_RANGE: Vector2 = Vector2(3.0, 6.0)  # Duración niebla
+const FOG_COOLDOWN_RANGE: Vector2 = Vector2(8.0, 15.0) # Entre nieblas
+```
+> `SPAWN_RATE_RANGE` es por segundo y se multiplica por `delta`, así que es independiente de los FPS. Súbelo para más caos.
+
+En `scenes/driving/obstacle.gd` (tamaño de la caja de choque de cada obstáculo):
+```gdscript
+Type.CONSTRUCTION: rect.size = Vector2(80, 120)
+Type.BOAR:         rect.size = Vector2(60, 50)
+Type.CONE:         rect.size = Vector2(30, 40)
 ```
 
-En `scenes/parking/parking.gd`:
+En `scenes/parking/parking.gd` / `car.gd`:
 ```gdscript
-const CARS_TO_WIN: int = 3  # Aciertos necesarios
+const CARS_TO_WIN: int = 3                    # Aciertos necesarios
+const CAR_SIZE: Vector2 = Vector2(160, 130)   # Tamaño de cada coche en el grid
 ```
 
 En `scripts/global.gd`:
 ```gdscript
 const MAX_HEARTS: int = 5
+const START_HEARTS: int = 5
 const HEAL_AMOUNT: int = 2  # Macarrones curan
+const SCENE_FLOW: Array[String] = [...]        # Orden de los 3 minijuegos
 ```
 
 ---
@@ -147,20 +200,37 @@ const HEAL_AMOUNT: int = 2  # Macarrones curan
 
 | Acción | Teclado | Móvil |
 |--------|---------|-------|
-| Carril izquierda | ← / A | Tap lado izq |
-| Carril derecha | → / D | Tap lado der |
-| Avanzar diálogo | Click / Tap | Tap |
+| Carril izquierda | ← / A | ⚠️ pendiente (solo teclado/eventos) |
+| Carril derecha | → / D | ⚠️ pendiente (solo teclado/eventos) |
+| Avanzar diálogo | Click | Tap |
 | Seleccionar coche | Click | Tap |
+| Reiniciar / Salir | Click | Tap |
+
+Los dos cambios de carril son input actions definidas en `project.godot` (`move_left`, `move_right`), mapeadas a las flechas y a A/D por **physical keycode**. El resto de escenas ya aceptan tap táctil (`InputEventScreenTouch`).
+
+---
+
+## 🧩 Notas técnicas (para no volver a romperlo)
+
+- **Controles dentro de `CanvasLayer`**: un `Control` cuyo padre es un `Node2D` recibe área de padre 0 y su layout colapsa en la esquina. Por eso el grid del aparcamiento, el fondo de la cinemática/pantalla final y el HUD van dentro de `CanvasLayer` (o de un `Control`).
+- **Capas del minijuego de conducción**: `FogLayer = 1` (niebla encima de la carretera) y `UI = 2` (HUD por encima de la niebla). Los textos flotantes (`_create_float_label`) se añaden a la capa UI con `mouse_filter = IGNORE` para que no tapen los clicks.
+- **Sub-recursos en los `.tscn`**: los bloques `[sub_resource]` deben ir **antes** de los nodos que los usan, o el `.tscn` falla al cargar (`Condition "!int_resources.has(id)"`).
+- **Colisiones**: el obstáculo es `Area2D` (mask=1) y el coche del jugador está en el grupo `"player"`; por eso la detección no depende del nombre del nodo.
+- **Propiedades de tema**: en escenas/scripts se usa `theme_override_font_sizes/font_size` y `theme_override_styles/*`; `font_size` o `custom_styles/*` **no** son propiedades válidas y se ignoran en silencio.
+- **`class_name` nuevo = rescan**: el editor cachea las clases globales en `.godot/global_script_class_cache.cfg`. Actualmente solo está `CarData`; si añades otro `class_name`, pulsa "Scan Sources" (o reinicia el editor) antes de usarlo, o los scripts no resolverán el tipo.
+- **`trait` es palabra reservada** en GDScript: no lo uses como nombre de variable.
 
 ---
 
 ## 💡 Próximos pasos sugeridos
 
-1. **Añade tus sprites** en `assets/sprites/`
-2. **Crea recursos `CarData`** para cada coche con sus atributos únicos
-3. **Ajusta dificultad** probando en móvil
-4. **Añade sonido/música** en `assets/audio/`
-5. **Pulsa F6** para exportar a Android (APK)
+1. **Añade tus sprites** en `assets/sprites/` (coches, obstáculos, cinemática)
+2. **Textura de carretera**: `Road/Lane0-2` son `Sprite2D` sin textura, así que las líneas de carril no se ven todavía
+3. **Control táctil en conducción**: añadir tap izquierda/derecha (o gestos) para móvil
+4. **Crea recursos `CarData`** (`.tres`) para cada coche con sus atributos únicos
+5. **Ajusta dificultad** probando en móvil
+6. **Añade sonido/música** en `assets/audio/`
+7. **Exporta a Android** (APK)
 
 ---
 
