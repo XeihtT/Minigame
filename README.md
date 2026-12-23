@@ -26,6 +26,7 @@ Si te quedas sin corazones en cualquier minijuego, se salta directamente a la pa
 - Se puede avanzar antes con click / tap; los temporizadores obsoletos se ignoran
 
 ### 🚗 Minijuego 2: Conducción Vuelta (3 carriles)
+
 - Barra de tiempo (60s) → ganar si llega a 0
 - Cambio carril: ← → / A D (input actions `move_left` / `move_right` de `project.godot`)
 - Obstáculos (colisionan de verdad: son `Area2D`, choque = **-1♥**):
@@ -42,6 +43,15 @@ Si te quedas sin corazones en cualquier minijuego, se salta directamente a la pa
 ### 🏁 Pantalla final
 - Muestra victoria/derrota y los corazones restantes
 - Botones: **Reintentar** (reinicia vidas y vuelve al aparcamiento) y **Salir**
+
+### 🍝 Cinemática: Los Macarrones
+- Automática: llegada → abrazo → plato de macarrones → **+2♥** (máx 5)
+
+
+### 1️⃣ Minijuego: El Aparcamiento (Ida)
+- Estilo "Where's Waldo": descripción arriba → encontrar el coche correcto en grid 4x4
+- 3 aciertos para ganar
+- Fallo: -1♥, descripción nueva, coches se rebarajan
 
 ---
 
