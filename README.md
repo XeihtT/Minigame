@@ -6,14 +6,6 @@ Mini juego móvil inspirado en nuestra primera cita. Hecho con Godot 4.7.
 
 **2 minijuegos + cinemática** con **barra de vida compartida (5 corazones)**:
 
-### 1️⃣ Minijuego: El Aparcamiento (Ida)
-- Estilo "Where's Waldo": descripción arriba → encontrar el coche correcto en grid 4x4
-- 3 aciertos para ganar
-- Fallo: -1♥, descripción nueva, coches se rebarajan
-
-### 🍝 Cinemática: Los Macarrones
-- Automática: llegada → abrazo → plato de macarrones → **+2♥** (máx 5)
-
 ### 2️⃣ Minijuego: Conducción Vuelta (3 carriles)
 - Barra de tiempo (60s) → ganar si llega a 0
 - Cambio carril: ← → / A D
@@ -23,6 +15,15 @@ Mini juego móvil inspirado en nuestra primera cita. Hecho con Godot 4.7.
   - 🟠 **Conos** (pequeños, más frecuentes en niebla)
 - **Niebla dinámica**: cada 8-15s, dura 3-6s, reduce visión → más difícil ver obstáculos
 - Choque: -1♥
+
+### 🍝 Cinemática: Los Macarrones
+- Automática: llegada → abrazo → plato de macarrones → **+2♥** (máx 5)
+
+
+### 1️⃣ Minijuego: El Aparcamiento (Ida)
+- Estilo "Where's Waldo": descripción arriba → encontrar el coche correcto en grid 4x4
+- 3 aciertos para ganar
+- Fallo: -1♥, descripción nueva, coches se rebarajan
 
 ---
 
