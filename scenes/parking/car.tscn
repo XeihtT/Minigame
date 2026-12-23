@@ -1,0 +1,49 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/parking/car.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="style_normal"]
+bg_color = Color(0, 0, 0, 0)
+border_width_bottom = 2
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_color = Color(1, 1, 1, 0.3)
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+
+[sub_resource type="StyleBoxFlat" id="style_hover"]
+bg_color = Color(1, 1, 1, 0.1)
+border_width_bottom = 2
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_color = Color(0.5, 1, 0.5, 0.8)
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+
+[sub_resource type="StyleBoxFlat" id="style_pressed"]
+bg_color = Color(1, 1, 1, 0.2)
+border_width_bottom = 2
+border_width_left = 2
+border_width_right = 2
+border_width_top = 2
+border_color = Color(1, 0.5, 0.5, 0.8)
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+
+[node name="Car" type="TextureButton"]
+custom_minimum_size = Vector2(120, 100)
+layout_mode = 3
+script = ExtResource("1")
+theme_override_styles/normal = SubResource("style_normal")
+theme_override_styles/hover = SubResource("style_hover")
+theme_override_styles/pressed = SubResource("style_pressed")
+
+[connection signal="pressed" from="." to="." method="_on_pressed"]
